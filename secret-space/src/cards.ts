@@ -3,7 +3,7 @@
  * public/photos/<id>/, run `npm run build`, commit. Newest first on the shelf, by date.
  */
 export interface Photo {
-  /** Path under public/, e.g. "photos/christmas-2026/01.jpg" */
+  /** Path under public/. A `.enc` file is decrypted in the browser, see crypto.ts */
   src: string;
   caption: string;
 }
@@ -46,12 +46,12 @@ export const cards: ECard[] = [
       'Yours, Charlie',
     ],
     photos: [
-      { src: 'photos/christmas-2026/01.svg', caption: 'Photo 1' },
-      { src: 'photos/christmas-2026/02.svg', caption: 'Photo 2' },
-      { src: 'photos/christmas-2026/03.svg', caption: 'Photo 3' },
-      { src: 'photos/christmas-2026/04.svg', caption: 'Photo 4' },
-      { src: 'photos/christmas-2026/05.svg', caption: 'Photo 5' },
-      { src: 'photos/christmas-2026/06.svg', caption: 'Photo 6' },
+      { src: 'photos/christmas-2026/01.svg.enc', caption: 'Photo 1' },
+      { src: 'photos/christmas-2026/02.svg.enc', caption: 'Photo 2' },
+      { src: 'photos/christmas-2026/03.svg.enc', caption: 'Photo 3' },
+      { src: 'photos/christmas-2026/04.svg.enc', caption: 'Photo 4' },
+      { src: 'photos/christmas-2026/05.svg.enc', caption: 'Photo 5' },
+      { src: 'photos/christmas-2026/06.svg.enc', caption: 'Photo 6' },
     ],
     music: true,
     wrap: { paper: '#b4203c', ribbon: '#f3d27a' },

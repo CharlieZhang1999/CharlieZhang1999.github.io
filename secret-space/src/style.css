@@ -141,5 +141,5 @@ dialog nav { display: flex; gap: 26px; }
 dialog nav button { min-height: 44px; padding: 0 10px; font-size: 23px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  *:not(.snowfall i), ::before, ::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; transition-delay: 0s !important; }
 }

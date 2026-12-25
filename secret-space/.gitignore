@@ -2,3 +2,5 @@ node_modules
 dist
 verify-out
 .DS_Store
+# originals of the photos: only the encrypted copies in public/photos are committed
+private/

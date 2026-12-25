@@ -1,0 +1,69 @@
+/**
+ * Photos are stored in the repo encrypted (AES-256-GCM) with a key derived from the password
+ * (PBKDF2-SHA256, 600 000 rounds, the fixed salt below). The gate derives the key once and keeps
+ * it for the tab; the page decrypts each photo in memory. Nobody browsing the repo sees a picture.
+ * The same parameters live in scripts/encrypt-photos.mjs. Keep them in sync.
+ */
+export const SALT = 'secret-space-v1';
+export const ROUNDS = 600_000;
+const KEY_STORE = 'secret-space-key';
+
+let key: CryptoKey | null = null;
+
+export async function deriveKey(password: string): Promise<CryptoKey> {
+  const enc = new TextEncoder();
+  const material = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: enc.encode(SALT), iterations: ROUNDS, hash: 'SHA-256' },
+    material, { name: 'AES-GCM', length: 256 }, true, ['decrypt'],
+  );
+}
+
+/** Keep the key for this tab so a reload does not ask for the password again. */
+export async function rememberKey(k: CryptoKey): Promise<void> {
+  key = k;
+  try {
+    const raw = await crypto.subtle.exportKey('raw', k);
+    sessionStorage.setItem(KEY_STORE, btoa(String.fromCharCode(...new Uint8Array(raw))));
+  } catch { /* private mode: lasts for this page only */ }
+}
+
+export async function restoreKey(): Promise<CryptoKey | null> {
+  if (key) return key;
+  try {
+    const b64 = sessionStorage.getItem(KEY_STORE);
+    if (!b64) return null;
+    const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['decrypt']);
+    return key;
+  } catch { return null; }
+}
+
+export function forgetKey(): void {
+  key = null;
+  try { sessionStorage.removeItem(KEY_STORE); } catch { /* ignore */ }
+}
+
+const cache = new Map<string, Promise<string>>();
+
+/**
+ * Resolve a photo path to something an <img> can show. A plain image path is returned as is;
+ * a `.enc` file is fetched, decrypted and returned as a blob: URL (cached for the page).
+ */
+export function photoUrl(url: string): Promise<string> {
+  if (!url.endsWith('.enc')) return Promise.resolve(url);
+  let p = cache.get(url);
+  if (!p) {
+    p = (async () => {
+      const k = await restoreKey();
+      if (!k) throw new Error('locked');
+      const buf = new Uint8Array(await (await fetch(url)).arrayBuffer());
+      const iv = buf.slice(0, 12), body = buf.slice(12);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, k, body);
+      const type = url.replace(/\.enc$/, '').endsWith('.svg') ? 'image/svg+xml' : url.replace(/\.enc$/, '').endsWith('.png') ? 'image/png' : 'image/jpeg';
+      return URL.createObjectURL(new Blob([plain], { type }));
+    })();
+    cache.set(url, p);
+  }
+  return p;
+}
