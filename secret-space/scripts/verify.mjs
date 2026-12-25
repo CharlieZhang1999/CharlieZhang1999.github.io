@@ -20,7 +20,7 @@ for (const [name, width, height] of [['desktop', 1280, 760], ['phone', 390, 800]
   const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(target + '?open#/card/' + (process.env.CARD ?? 'christmas-2025'), { waitUntil: 'load' });
+  await page.goto(target + '?open#/card/' + (process.env.CARD ?? 'christmas-2026'), { waitUntil: 'load' });
   await page.fill('#gate-pw', process.env.PASSWORD ?? '').catch(() => {});
   await page.press('#gate-pw', 'Enter').catch(() => {});
   await page.waitForTimeout(6500);

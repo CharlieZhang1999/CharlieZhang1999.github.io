@@ -7,11 +7,11 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
 const base = import.meta.env.BASE_URL;
 
 /** Full-screen e-card: sealed envelope, then the 3D tree with the letter. Returns a cleanup function. */
-export function renderCard(root: HTMLElement, card: ECard, opts: { openNow?: boolean } = {}): () => void {
+export function renderCard(root: HTMLElement, card: ECard, opts: { openNow?: boolean; onOpen?: () => void } = {}): () => void {
   root.innerHTML = `
     <div class="ecard">
       <canvas id="scene" aria-hidden="true"></canvas>
-      <a class="back" href="#/" aria-label="Back to inbox">‹ Inbox</a>
+      <a class="back" href="#/" aria-label="Back to the gifts">‹ Gifts</a>
       <main id="card" hidden>
         <h1 id="title">${esc(card.title)}</h1>
         <section id="letter" aria-label="Letter">${card.letter.map((l, i) => `<p style="--i:${i * 0.7 + 1}">${esc(l)}</p>`).join('')}</section>
@@ -86,6 +86,7 @@ export function renderCard(root: HTMLElement, card: ECard, opts: { openNow?: boo
     if (opened) return;
     opened = true;
     ecard.classList.add('open');
+    opts.onOpen?.();
     $('cover').inert = true;
     $('card').hidden = false;
     if (card.music && !instant) { music.play(); setMusicLabel(); }

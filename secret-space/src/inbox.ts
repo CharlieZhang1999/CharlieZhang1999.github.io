@@ -1,66 +1,70 @@
 import type { ECard } from './cards';
 
-const fmtDate = (iso: string) => {
-  const d = new Date(iso + 'T12:00:00');
-  const now = new Date();
-  return d.getFullYear() === now.getFullYear()
-    ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-    : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const UNBOXED = 'secret-space-unboxed';
+
+const unboxed = (): Set<string> => {
+  try { return new Set(JSON.parse(localStorage.getItem(UNBOXED) ?? '[]') as string[]); } catch { return new Set(); }
+};
+export const markUnboxed = (id: string) => {
+  try { localStorage.setItem(UNBOXED, JSON.stringify([...unboxed().add(id)])); } catch { /* ignore */ }
 };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const fmtDate = (iso: string) =>
+  new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
-/** Gmail-like inbox listing every e-card. Clicking a row navigates to #/card/<id>. */
+/** A wrapped gift box: lid, ribbon and bow, drawn in SVG with the card's own colours. */
+const gift = (c: ECard, i: number) => {
+  const p = c.wrap?.paper ?? '#b4203c', r = c.wrap?.ribbon ?? '#f3d27a';
+  return `
+  <svg class="gift-svg" viewBox="0 0 200 200" aria-hidden="true" style="--p:${esc(p)};--r:${esc(r)};--d:${(i % 5) * 0.35}s">
+    <ellipse cx="100" cy="186" rx="78" ry="9" fill="#000" opacity=".35"/>
+    <g class="box">
+      <path fill="${esc(p)}" d="M28 92h144v92H28z"/>
+      <path fill="#000" opacity=".18" d="M28 92h144v10H28z"/>
+      <path fill="#fff" opacity=".12" d="M28 92h22v92H28z"/>
+      <path fill="${esc(r)}" d="M88 92h24v92H88z"/>
+    </g>
+    <g class="lid">
+      <path fill="${esc(p)}" d="M20 70h160v26H20z"/>
+      <path fill="#fff" opacity=".2" d="M20 70h160v6H20z"/>
+      <path fill="${esc(r)}" d="M88 70h24v26H88z"/>
+      <path fill="${esc(r)}" d="M100 70c-6-14-34-30-40-16s20 18 40 16zm0 0c6-14 34-30 40-16s-20 18-40 16z"/>
+      <path fill="#000" opacity=".15" d="M100 70c-6-14-34-30-40-16 4 6 20 14 40 16zm0 0c6-14 34-30 40-16-4 6-20 14-40 16z"/>
+      <circle cx="100" cy="68" r="7" fill="${esc(r)}"/>
+    </g>
+  </svg>`;
+};
+
+/** The shelf: every e-card is a wrapped gift waiting to be unboxed. Clicking one navigates to #/card/<id>. */
 export function renderInbox(root: HTMLElement, cards: ECard[], opts: { onLock: () => void }): void {
   const sorted = [...cards].sort((a, b) => (a.date < b.date ? 1 : -1));
-  const rows = (list: ECard[]) => list.length
-    ? list.map(c => `
-      <a class="row" href="#/card/${esc(c.id)}" data-id="${esc(c.id)}">
-        <span class="row-star ${c.starred ? 'on' : ''}" aria-hidden="true">${c.starred ? '★' : '☆'}</span>
-        <span class="row-from">${esc(c.from)}</span>
-        <span class="row-text"><b>${esc(c.subject)}</b><span class="row-snip"> – ${esc(c.snippet)}</span></span>
-        <span class="row-date">${fmtDate(c.date)}</span>
-      </a>`).join('')
-    : `<p class="empty">Nothing here yet.</p>`;
-
+  const seen = unboxed();
+  const n = sorted.length;
   root.innerHTML = `
-    <div class="mail">
-      <header class="mail-top">
-        <button class="icon-btn menu" id="menu" aria-label="Menu">☰</button>
-        <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Secret Space</div>
-        <form class="search" role="search" id="search-form"><input id="q" type="search" placeholder="Search cards" aria-label="Search cards"></form>
-        <button class="icon-btn" id="lock" title="Lock">⎋</button>
+    <div class="shelf">
+      <div class="snowfall" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--t:${8 + (i * 7) % 9}s;--s:${0.5 + (i % 4) * 0.25};--k:${((i * 53) % 100) / 100}"></i>`).join('')}</div>
+      <header class="shelf-head">
+        <p class="kicker">Secret Space</p>
+        <h1>${n === 1 ? 'One gift, kept for you' : `${n} gifts, kept for you`}</h1>
+        <p class="lead">${n === 1 ? 'Tap it to unbox.' : 'Unbox them one at a time. They stay here, so you can come back any time.'}</p>
       </header>
-      <div class="mail-body">
-        <nav class="side" aria-label="Folders">
-          <div class="compose">✎ Compose</div>
-          <a class="side-item on" href="#/"><i>▣</i> Inbox <span class="count">${sorted.length}</span></a>
-          <a class="side-item" href="#/starred"><i>☆</i> Starred</a>
-          <a class="side-item" href="#/"><i>⌛</i> Snoozed</a>
-          <a class="side-item" href="#/"><i>➤</i> Sent</a>
-          <a class="side-item" href="#/"><i>▤</i> Drafts</a>
-        </nav>
-        <section class="list" aria-label="Cards">
-          <div class="tabs"><span class="tab on">Primary</span><span class="tab">Promotions</span><span class="tab">Social</span></div>
-          <div id="rows">${rows(sorted)}</div>
-          <p class="list-foot">${sorted.length} card${sorted.length === 1 ? '' : 's'} · tap one to open it</p>
-        </section>
-      </div>
+      <ul class="gifts">
+        ${sorted.map((c, i) => `
+        <li>
+          <a class="gift ${seen.has(c.id) ? 'opened' : ''}" href="#/card/${esc(c.id)}">
+            ${gift(c, i)}
+            <span class="tag">
+              <b>${esc(c.subject)}</b>
+              <span>${fmtDate(c.date)} · from ${esc(c.from)}</span>
+              <em>${seen.has(c.id) ? 'Open again' : 'Unbox'}</em>
+            </span>
+          </a>
+        </li>`).join('')}
+      </ul>
+      <footer class="shelf-foot">
+        <button id="lock" type="button">Lock the space</button>
+      </footer>
     </div>`;
-
-  const q = root.querySelector<HTMLInputElement>('#q')!;
-  const rowsEl = root.querySelector<HTMLElement>('#rows')!;
-  const filter = () => {
-    const t = q.value.trim().toLowerCase();
-    rowsEl.innerHTML = rows(sorted.filter(c => !t || [c.from, c.to, c.subject, c.snippet].join(' ').toLowerCase().includes(t)));
-  };
-  q.addEventListener('input', filter);
-  root.querySelector('#search-form')!.addEventListener('submit', e => e.preventDefault());
   root.querySelector('#lock')!.addEventListener('click', opts.onLock);
-  root.querySelector('#menu')!.addEventListener('click', () => root.querySelector('.mail')!.classList.toggle('side-open'));
-  const starred = location.hash === '#/starred';
-  if (starred) {
-    rowsEl.innerHTML = rows(sorted.filter(c => c.starred));
-    root.querySelectorAll('.side-item').forEach((a, i) => a.classList.toggle('on', i === 1));
-  }
 }
