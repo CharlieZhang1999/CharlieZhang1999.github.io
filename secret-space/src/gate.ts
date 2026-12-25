@@ -1,7 +1,10 @@
+import { deriveKey, forgetKey, rememberKey } from './crypto';
+
 /**
- * Password gate. The site is static, so this only keeps the space out of casual view:
- * the page compares a SHA-256 of what is typed with the hash below and remembers a pass for the tab.
- * To change the password: `echo -n newpassword | shasum -a 256` and paste the hash here.
+ * Password gate. The page compares a SHA-256 of what is typed with the hash below, then derives
+ * the photo decryption key from the same password (see crypto.ts) and remembers both for the tab.
+ * To change the password: `echo -n newpassword | shasum -a 256`, paste the hash here, and
+ * re-run `PASSWORD=newpassword npm run encrypt-photos`.
  */
 const HASH = 'bb1ee9897f86a9c27893fd137cfb0ee2b5558de576eba0595ac85ce522a90ea5';
 const KEY = 'secret-space-unlocked';
@@ -15,11 +18,13 @@ export async function tryUnlock(password: string): Promise<boolean> {
   const digest = await crypto.subtle.digest('SHA-256', data);
   const hex = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
   if (hex !== HASH) return false;
+  await rememberKey(await deriveKey(password.trim()));
   try { sessionStorage.setItem(KEY, HASH); } catch { /* private mode: the pass lasts for this page only */ }
   return true;
 }
 
 export function lock(): void {
+  forgetKey();
   try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
 }
 
@@ -42,15 +47,19 @@ export function renderGate(root: HTMLElement): Promise<void> {
             <input id="gate-pw" type="password" inputmode="numeric" autocomplete="off" required autofocus>
           </label>
           <p class="gate-err" id="gate-err" role="alert" hidden>That's not it. Try again.</p>
-          <button class="gate-btn" type="submit">Next</button>
+          <button class="gate-btn" type="submit" id="gate-go">Next</button>
         </form>
       </section>`;
     const form = root.querySelector<HTMLFormElement>('#gate-form')!;
     const input = root.querySelector<HTMLInputElement>('#gate-pw')!;
     const err = root.querySelector<HTMLElement>('#gate-err')!;
+    const go = root.querySelector<HTMLButtonElement>('#gate-go')!;
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      if (await tryUnlock(input.value)) { resolve(); return; }
+      go.disabled = true; go.textContent = 'Opening…';
+      const ok = await tryUnlock(input.value);
+      go.disabled = false; go.textContent = 'Next';
+      if (ok) { resolve(); return; }
       err.hidden = false;
       input.value = '';
       input.focus();

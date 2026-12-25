@@ -1,4 +1,5 @@
 import type { Photo } from '../cards';
+import { photoUrl } from '../crypto';
 
 /** Full-screen polaroid viewer with previous/next, arrow keys and swipe. */
 export function createViewer(photos: Photo[], base: string, root: ParentNode = document) {
@@ -12,7 +13,8 @@ export function createViewer(photos: Photo[], base: string, root: ParentNode = d
 
   const show = (i: number) => {
     at = ((i % n) + n) % n;
-    img.src = base + photos[at].src;
+    img.removeAttribute('src');
+    void photoUrl(base + photos[at].src).then(u => { if (at === ((i % n) + n) % n) img.src = u; }).catch(() => {});
     img.alt = caption.textContent = photos[at].caption;
     fig.style.animation = 'none';
     void fig.offsetWidth;

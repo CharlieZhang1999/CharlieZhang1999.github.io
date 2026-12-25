@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Photo } from '../cards';
 import { TREE_HEIGHT, foliageRadius } from './tree';
+import { photoUrl } from '../crypto';
 
 const W = 0.78, H = 0.92; // world size of one polaroid
 
@@ -15,7 +16,7 @@ async function polaroidTexture(photo: Photo, base: string): Promise<THREE.Canvas
   ctx.fillStyle = '#d9c5bd';
   ctx.fillRect(pad, pad, side, side);
   try {
-    const img = await loadImage(base + photo.src);
+    const img = await loadImage(await photoUrl(base + photo.src));
     // cover-fit the photo into the square
     const s = Math.max(side / img.width, side / img.height);
     const w = img.width * s, h = img.height * s;
