@@ -1,3 +1,8 @@
 _site/
 .sass-cache/
 .jekyll-metadata
+
+# Secret Space photos are only ever committed encrypted (.enc). Plain images under secret/photos are a mistake.
+secret/photos/**
+!secret/photos/**/
+!secret/photos/**/*.enc
