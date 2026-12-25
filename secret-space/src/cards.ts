@@ -1,9 +1,9 @@
 /**
  * Every e-card in the Secret Space. Add a new entry here, drop its photos into
- * public/photos/<id>/, run `npm run build`, commit. Newest first in the inbox is by date.
+ * public/photos/<id>/, run `npm run build`, commit. Newest first on the shelf, by date.
  */
 export interface Photo {
-  /** Path under public/, e.g. "photos/christmas-2025/01.jpg" */
+  /** Path under public/, e.g. "photos/christmas-2026/01.jpg" */
   src: string;
   caption: string;
 }
@@ -25,17 +25,18 @@ export interface ECard {
   photos: Photo[];
   /** Play the music box when the envelope opens */
   music?: boolean;
-  starred?: boolean;
+  /** Wrapping paper and ribbon colours for the gift on the shelf */
+  wrap?: { paper: string; ribbon: string };
 }
 
 export const cards: ECard[] = [
   {
-    id: 'christmas-2025',
+    id: 'christmas-2026',
     from: 'Charlie',
     to: 'My love',
-    subject: 'Merry Christmas 2025',
-    date: '2025-12-25',
-    snippet: 'A tree with our year on it. Press the seal to open.',
+    subject: 'Merry Christmas 2026',
+    date: '2026-12-25',
+    snippet: 'A tree with our year hanging on it.',
     title: 'Merry Christmas',
     letter: [
       'My love,',
@@ -45,14 +46,14 @@ export const cards: ECard[] = [
       'Yours, Charlie',
     ],
     photos: [
-      { src: 'photos/christmas-2025/01.svg', caption: 'Photo 1' },
-      { src: 'photos/christmas-2025/02.svg', caption: 'Photo 2' },
-      { src: 'photos/christmas-2025/03.svg', caption: 'Photo 3' },
-      { src: 'photos/christmas-2025/04.svg', caption: 'Photo 4' },
-      { src: 'photos/christmas-2025/05.svg', caption: 'Photo 5' },
-      { src: 'photos/christmas-2025/06.svg', caption: 'Photo 6' },
+      { src: 'photos/christmas-2026/01.svg', caption: 'Photo 1' },
+      { src: 'photos/christmas-2026/02.svg', caption: 'Photo 2' },
+      { src: 'photos/christmas-2026/03.svg', caption: 'Photo 3' },
+      { src: 'photos/christmas-2026/04.svg', caption: 'Photo 4' },
+      { src: 'photos/christmas-2026/05.svg', caption: 'Photo 5' },
+      { src: 'photos/christmas-2026/06.svg', caption: 'Photo 6' },
     ],
     music: true,
-    starred: true,
+    wrap: { paper: '#b4203c', ribbon: '#f3d27a' },
   },
 ];

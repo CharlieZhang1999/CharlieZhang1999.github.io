@@ -29,9 +29,14 @@ export function renderGate(root: HTMLElement): Promise<void> {
     root.innerHTML = `
       <section class="gate">
         <form class="gate-box" id="gate-form" autocomplete="off">
-          <div class="gate-logo" aria-hidden="true">✦</div>
+          <svg class="gate-logo" viewBox="0 0 96 96" aria-hidden="true">
+            <path fill="#b4203c" d="M14 44h68v40H14z"/><path fill="#f3d27a" d="M42 44h12v40H42z"/>
+            <path fill="#c92a46" d="M10 34h76v14H10z"/><path fill="#f3d27a" d="M42 34h12v14H42z"/>
+            <path fill="#f3d27a" d="M48 34c-4-10-22-20-26-10s12 12 26 10zm0 0c4-10 22-20 26-10s-12 12-26 10z"/>
+            <rect x="36" y="56" width="24" height="18" rx="4" fill="#3a1a10"/><path fill="none" stroke="#3a1a10" stroke-width="4" d="M41 56v-5a7 7 0 0 1 14 0v5"/>
+          </svg>
           <h1>Secret Space</h1>
-          <p>Enter the password to continue</p>
+          <p>It's locked. You know the numbers.</p>
           <label class="gate-field">
             <span>Password</span>
             <input id="gate-pw" type="password" inputmode="numeric" autocomplete="off" required autofocus>

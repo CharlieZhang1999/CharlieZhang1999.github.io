@@ -1,6 +1,6 @@
 # Secret Space
 
-A password-protected mailbox of e-cards at `/secret/`. The inbox looks like Gmail; opening a card shows a full-screen 3D Christmas tree hung with polaroid photos, a letter and a music box.
+A password-protected shelf of e-cards at `/secret/`. Each card is a wrapped gift; unboxing one shows a full-screen 3D Christmas tree hung with polaroid photos, a letter and a music box.
 
 - Source: this folder (Vite + TypeScript + Three.js).
 - Built site: `../secret/` (committed, served by GitHub Pages as static files; Jekyll copies it through untouched).
