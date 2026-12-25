@@ -8,6 +8,9 @@ export const SALT = 'secret-space-v1';
 export const ROUNDS = 600_000;
 const KEY_STORE = 'secret-space-key';
 
+/** Where photo paths from cards.ts resolve: Vite's own public/ in dev, the committed folder on the live site. */
+export const PHOTO_BASE = import.meta.env.DEV ? import.meta.env.BASE_URL : '/secret-space/public/';
+
 let key: CryptoKey | null = null;
 
 export async function deriveKey(password: string): Promise<CryptoKey> {

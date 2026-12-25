@@ -9,9 +9,10 @@ const url = process.argv[2];
 mkdirSync('verify-out', { recursive: true });
 let server = null, target = url;
 if (!target) {
-  server = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'ignore' });
-  await new Promise(r => setTimeout(r, 2500));
-  target = 'http://localhost:4173/secret/';
+  // serve the repository root, so /secret/ (the build) and /secret-space/public/ (the photos) both resolve
+  server = spawn('python3', ['-m', 'http.server', '4173', '--bind', '127.0.0.1'], { cwd: '..', stdio: 'ignore' });
+  await new Promise(r => setTimeout(r, 1500));
+  target = 'http://127.0.0.1:4173/secret/';
 }
 const exe = process.env.CHROME ?? '/usr/bin/google-chrome';
 const browser = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

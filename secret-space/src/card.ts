@@ -2,9 +2,10 @@ import type { ECard } from './cards';
 import { createStage, type Stage } from './scene/stage';
 import { createViewer } from './ui/viewer';
 import { MusicBox } from './ui/music';
+import { PHOTO_BASE } from './crypto';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const base = import.meta.env.BASE_URL;
+const base = PHOTO_BASE;
 
 /** Full-screen e-card: sealed envelope, then the 3D tree with the letter. Returns a cleanup function. */
 export function renderCard(root: HTMLElement, card: ECard, opts: { openNow?: boolean; onOpen?: () => void } = {}): () => void {
