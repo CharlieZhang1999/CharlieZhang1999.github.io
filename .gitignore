@@ -1,3 +1,7 @@
 _site/
 .sass-cache/
 .jekyll-metadata
+
+# Nothing under secret/photos should exist: photos live encrypted in secret-space/public/photos
+secret/photos/
+secret-space/private/

@@ -4,11 +4,12 @@ A password-protected shelf of e-cards at `/secret/`. Each card is a wrapped gift
 
 - Source: this folder (Vite + TypeScript + Three.js).
 - Built site: `../secret/` (committed, served by GitHub Pages as static files; Jekyll copies it through untouched).
+- Photos: `public/photos/<card-id>/*.enc`, loaded by the live page from `/secret-space/public/photos/…`. They are not copied into `../secret/`.
 
 ## Add an e-card
 
 1. Put the photos in `private/photos/<card-id>/` (JPEG or PNG, roughly square crops look best on the polaroids). `private/` is git-ignored: the originals never enter the repo.
-2. `PASSWORD=… npm run encrypt-photos` writes encrypted copies to `public/photos/<card-id>/<name>.enc`. Those are what you commit.
+2. `PASSWORD=… npm run encrypt-photos` writes encrypted copies to `public/photos/<card-id>/<name>.enc`. Those are what you commit (they are the only copy; the build does not duplicate them).
 3. Add an entry to `src/cards.ts` with the id, sender, recipient, subject, date, letter lines and the photo list (paths ending in `.enc`).
 4. `npm install` once, then `npm run build`. Commit this folder (minus `private/`) and the regenerated `../secret/`.
 
