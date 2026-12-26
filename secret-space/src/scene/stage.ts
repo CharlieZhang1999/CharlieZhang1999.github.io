@@ -86,8 +86,8 @@ export async function createStage(canvas: HTMLCanvasElement, photos: Photo[], as
     camera.aspect = w / h;
     const wide = w >= 820 || (w >= 600 && h <= 520);
     // wide: tree in the left part, letter on the right. Narrow: tree in the upper part, letter below.
-    if (wide) camera.setViewOffset(w, h, w * 0.19, 0, w, h); else camera.setViewOffset(w, h, 0, h * 0.09, w, h);
-    const dist = wide ? 9.2 * Math.max(1, 1.5 - camera.aspect * 0.55) : 9.2 * Math.max(1.3, 2.45 - camera.aspect * 1.6);
+    if (wide) camera.setViewOffset(w, h, w * 0.19, 0, w, h); else camera.setViewOffset(w, h, 0, h * 0.16, w, h);
+    const dist = wide ? 9.2 * Math.max(1, 1.5 - camera.aspect * 0.55) : 9.2 * Math.max(1.6, 2.75 - camera.aspect * 1.6);
     camera.position.sub(controls.target).setLength(dist).add(controls.target);
     camera.updateProjectionMatrix();
   };
