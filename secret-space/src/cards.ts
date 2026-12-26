@@ -22,6 +22,8 @@ export interface ECard {
   title: string;
   /** The letter, one paragraph per entry */
   letter: string[];
+  /** BCP 47 language of the letter, e.g. 'zh'; picks the handwriting font */
+  lang?: string;
   photos: Photo[];
   /** Play the music box when the envelope opens */
   music?: boolean;
@@ -33,17 +35,17 @@ export const cards: ECard[] = [
   {
     id: 'christmas-2026',
     from: 'Charlie',
-    to: 'My love',
+    to: '小鼻妞',
     subject: 'Merry Christmas 2026',
     date: '2026-12-25',
-    snippet: 'A tree with our year hanging on it.',
+    snippet: '一棵挂满了我们这一年的赛博圣诞树。',
     title: 'Merry Christmas',
+    lang: 'zh',
     letter: [
-      'My love,',
-      'Every light on this tree is a little moment with you.',
-      'Thank you for making this year so warm.',
-      'Here is to all the winters still to come.',
-      'Yours, Charlie',
+      '圣诞快乐！又是一年圣诞了，这次圣诞没能在你身边，所以我抬来了一棵赛博圣诞树！',
+      '这一年过得好快，收集照片的时候看到那些好看的和我觉得好看的照片，我的老脸就泛起微笑。nola的酸奶酒，可乐馆里的抽象照，老吒现场，南卡的十字架前，sf的海边，我都想添加重放。',
+      '明年我们争取用27年的合照和胶片把整棵圣诞树铺满吧，嘿嘿',
+      '鼻嘎嘣 aka ccy',
     ],
     photos: [
       { src: 'photos/christmas-2026/01.jpg.enc', caption: '' },

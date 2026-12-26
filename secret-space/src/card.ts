@@ -15,7 +15,7 @@ export function renderCard(root: HTMLElement, card: ECard, opts: { openNow?: boo
       <a class="back" href="#/" aria-label="Back to the gifts">‹ Gifts</a>
       <main id="card" hidden>
         <h1 id="title">${esc(card.title)}</h1>
-        <section id="letter" aria-label="Letter">${card.letter.map((l, i) => `<p style="--i:${i * 0.7 + 1}">${esc(l)}</p>`).join('')}</section>
+        <section id="letter" aria-label="Letter"${card.lang ? ` lang="${esc(card.lang)}"` : ''}>${card.letter.map((l, i) => `<p style="--i:${i * 0.7 + 1}">${esc(l)}</p>`).join('')}</section>
         <nav id="tools" aria-label="Card controls" style="--i:${card.letter.length * 0.7 + 1.5}">
           <button id="music" aria-pressed="false">Play music</button>
           <button id="snow" aria-pressed="true">Snow on</button>
@@ -23,7 +23,7 @@ export function renderCard(root: HTMLElement, card: ECard, opts: { openNow?: boo
         </nav>
       </main>
       <section id="cover">
-        <h2 id="to">To ${esc(card.to)}</h2>
+        <h2 id="to"${card.lang ? ` lang="${esc(card.lang)}"` : ''}>To ${esc(card.to)}</h2>
         <div id="env">
           <div class="env-back"></div>
           <div id="note">${esc(card.title)}</div>
