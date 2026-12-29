@@ -1,4 +1,4 @@
-import type { ECard } from './cards';
+import type { Gift } from './cards';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const UNBOXED = 'secret-space-unboxed';
@@ -14,7 +14,7 @@ const fmtDate = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
 /** A wrapped gift box: lid, ribbon and bow, drawn in SVG with the card's own colours. */
-const gift = (c: ECard, i: number) => {
+const gift = (c: Gift, i: number) => {
   const p = c.wrap?.paper ?? '#b4203c', r = c.wrap?.ribbon ?? '#f3d27a';
   return `
   <svg class="gift-svg" viewBox="0 0 200 200" aria-hidden="true" style="--p:${esc(p)};--r:${esc(r)};--d:${(i % 5) * 0.35}s">
@@ -37,7 +37,7 @@ const gift = (c: ECard, i: number) => {
 };
 
 /** The shelf: every e-card is a wrapped gift waiting to be unboxed. Clicking one navigates to #/card/<id>. */
-export function renderInbox(root: HTMLElement, cards: ECard[], opts: { onLock: () => void }): void {
+export function renderInbox(root: HTMLElement, cards: Gift[], opts: { onLock: () => void }): void {
   const sorted = [...cards].sort((a, b) => (a.date < b.date ? 1 : -1));
   const seen = unboxed();
   const n = sorted.length;

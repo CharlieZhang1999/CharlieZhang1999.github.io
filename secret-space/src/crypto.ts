@@ -70,3 +70,32 @@ export function photoUrl(url: string): Promise<string> {
   }
   return p;
 }
+
+/**
+ * Load a video as a blob: URL, decrypting it when it ends in `.enc`. Videos are large, so nothing is
+ * cached here: the caller revokes the URL when it is done. `onProgress` gets 0..1 while downloading.
+ */
+export async function videoUrl(url: string, onProgress: (p: number) => void, signal: AbortSignal): Promise<string> {
+  const res = await fetch(url, { signal });
+  if (!res.ok || !res.body) throw new Error(`video ${res.status}`);
+  const total = Number(res.headers.get('content-length')) || 0;
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let got = 0;
+  const reader = res.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    if (total) onProgress(Math.min(1, got / total));
+  }
+  const file = new Blob(chunks);
+  const type = /\.webm(\.enc)?$/i.test(url) ? 'video/webm' : 'video/mp4';
+  if (!url.endsWith('.enc')) return URL.createObjectURL(new Blob([file], { type }));
+  const k = await restoreKey();
+  if (!k) throw new Error('locked');
+  const buf = await file.arrayBuffer();
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, k, new Uint8Array(buf, 12));
+  signal.throwIfAborted();
+  return URL.createObjectURL(new Blob([plain], { type }));
+}
