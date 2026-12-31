@@ -63,6 +63,7 @@ export function renderInbox(root: HTMLElement, cards: ECard[], opts: { onLock: (
         </li>`).join('')}
       </ul>
       <footer class="shelf-foot">
+        <a class="annual-inbox-link" href="#/annual">✧ 把这一年，打成传说<small>年度回忆 · 十二个月的连招</small></a>
         <button id="lock" type="button">Lock the space</button>
       </footer>
     </div>`;

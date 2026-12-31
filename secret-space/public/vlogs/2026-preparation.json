@@ -1,0 +1,98 @@
+[
+  {
+    "month": 1,
+    "source": "JAN/26-Jan.mp4",
+    "duration": 9.683333,
+    "bytes": 6730286,
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "month": 2,
+    "source": "FEB/26-FEB.mp4",
+    "duration": 28.783333,
+    "bytes": 18127535,
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "month": 3,
+    "source": "MAR/26-MAR.mp4",
+    "duration": 19.733333,
+    "bytes": 2508566,
+    "width": 1080,
+    "height": 1440
+  },
+  {
+    "month": 4,
+    "source": "APR/26-APR.mp4",
+    "duration": 57.583333,
+    "bytes": 37363875,
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "month": 5,
+    "source": "MAY/26-MAY.mp4",
+    "duration": 5.25,
+    "bytes": 3835323,
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "month": 6,
+    "source": "JUN/26-JUN.mp4",
+    "duration": 69.816667,
+    "bytes": 31841493,
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "month": 7,
+    "source": "JUL/26-jul.mp4",
+    "duration": 186.833333,
+    "bytes": 71444896,
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "month": 8,
+    "source": "AUG/26-AUG.mp4",
+    "duration": 14.716667,
+    "bytes": 5256337,
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "month": 9,
+    "source": "SEP/26-SEP.mp4",
+    "duration": 176.133333,
+    "bytes": 71522800,
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "month": 10,
+    "source": "OCT/26-OCT.mp4",
+    "duration": 227.583333,
+    "bytes": 71457976,
+    "width": 1920,
+    "height": 1080
+  },
+  {
+    "month": 11,
+    "source": "NOV/26-NOV.mp4",
+    "duration": 13.3,
+    "bytes": 8076878,
+    "width": 1080,
+    "height": 1920
+  },
+  {
+    "month": 12,
+    "source": "DEC/26-DEC.mp4",
+    "duration": 18.05,
+    "bytes": 10458427,
+    "width": 1920,
+    "height": 1080
+  }
+]

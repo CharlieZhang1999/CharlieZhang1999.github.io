@@ -28,3 +28,60 @@ The gate compares a SHA-256 hash of what is typed (see `src/gate.ts`), then deri
 ## Verify
 
 `PASSWORD=… npm run verify` (after `npm run build`) opens the card in headless Chrome at desktop and phone sizes, saves screenshots to `verify-out/`, and fails unless a green tree fills a reasonable share of the screen with no page errors. `node scripts/verify.mjs https://your-site/secret/` checks the live site.
+
+## Annual recap
+
+Open `/secret/#/annual` after the existing password gate. The battle has twelve chronological cards.
+Click an Attack and then the Queen (or drag the Attack onto her); Skills and Powers play immediately.
+A played month's film returns to the battlefield when it finishes. The next card becomes free,
+the Queen takes damage, and the played card moves to the discard pile. Click the discard pile to replay.
+Options contain a confirmed reset. Progress lives in this browser; this is a viewing flow, not access control.
+
+Card metadata is in `src/annual-data.ts`: class frame, actual rarity banner / portrait border,
+month, illustration and caption. The three requested favorites are Cho Firm, Ki Whip and Repeat Shot.
+The generated Fool card has a colorless frame. Visual sources are documented in `public/sts2/ASSET-SOURCES.md`.
+
+### Add a month's video
+
+Edit `public/vlogs/2026/videos.json`. Keys `01` through `12` map to one source each. Empty strings leave
+that month unavailable without advancing progress. A file picker appears only in the development preview.
+The production viewer shows a quiet unfinished-month state.
+
+The published 2026 recap uses direct MP4 for all twelve months, giving every month the same native controls.
+The supplied YouTube URLs are retained in `public/vlogs/2026/youtube-backup.json` for optional future use.
+For YouTube, set a month to its normal watch link, youtu.be link or video ID.
+Use Unlisted visibility and allow embedding. Videos play inside the scene; the IFrame API tracks completion.
+Unlisted links can be watched and shared by anyone with the link; this is not private hosting.
+
+For direct MP4: put `01.mp4` in `public/vlogs/2026/` and set `"01": "01.mp4"` in the same JSON file.
+Use browser-compatible H.264 video and AAC audio. Hosted HTTPS MP4 URLs also work.
+A mix of YouTube and direct files is supported, including switching a month later.
+
+Run `npm run build` and commit the source configuration, videos, and regenerated `../secret/`.
+Public media is stored **once**, under `secret-space/public/`, and production loads it directly from
+`/secret-space/public/vlogs/2026/`. Dev serves the same files under `/secret/vlogs/2026/`.
+The build has `copyPublicDir: false`, matching the existing encrypted-photo architecture.
+Adding or replacing a video does not require changing or duplicating the built media directory.
+Only changes to the application code require a new Vite build.
+
+To prepare new web copies from the original monthly exports, run
+`python3 scripts/prepare-annual-videos.py /path/to/2026-WithBBN`.
+The script preserves the originals and creates H.264/AAC MP4 copies with fast-start metadata,
+up to 1080p, original aspect ratio, and a per-file size budget below GitHub's 100 MiB limit.
+The preparation report records durations, dimensions and sizes without absolute private paths.
+
+Both players track watched progress separately from the seek position. Seeking to an unwatched ending,
+closing early, unavailable media, or a player failure does not finish the month. No game audio is added.
+
+### Verify the annual recap
+
+Start `npm run dev`, then run:
+
+- `node scripts/verify-annual.mjs /absolute/path/to/short-test-video.mp4` for the full twelve-month battle,
+  actual file playback, rarity and art, targeting, discard / replay, persistence, phone layout and cleanup.
+- `node scripts/verify-annual-videos.mjs` plays all twelve real supplied films end-to-end at accelerated test speed,
+  checking native controls, orientation, metadata and the completed battle.
+- `node scripts/verify-annual-media.mjs` for URL formats, YouTube state handling and errors with a mock API;
+  this check does not download or play external videos.
+
+Use a roughly two-second video fixture. Set `CHROME` to override the local Chrome executable.
