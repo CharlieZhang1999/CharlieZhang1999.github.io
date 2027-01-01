@@ -14,6 +14,7 @@ try {
   // Exercise the annual component without modifying the production password gate.
   await page.evaluate(async () => { const { renderAnnual } = await import('/secret/src/annual.ts'); window.annualCleanup = renderAnnual(document.querySelector('#app')); });
   await page.waitForFunction(() => [...document.querySelectorAll('img')].every(image => image.complete && image.naturalWidth > 0));
+  assert.equal(await page.locator('.hero .actor img').count(), 2);
   assert.equal(await page.locator('.annual-hand .month-card').count(), 12);
   assert.equal(await page.locator('.annual-hand .month-card:disabled').count(), 11);
   assert.equal(await page.locator('.queen-life > span').textContent(), '12 / 12');
@@ -95,7 +96,9 @@ try {
   await page.locator('.letter-reward').click();
   await page.waitForFunction(() => document.querySelector('.letter-dialog').classList.contains('opened'));
   assert.equal(await page.locator('.letter-dialog').evaluate(dialog => dialog.open), true);
-  assert.equal(await page.locator('.letter-paragraphs').textContent(), '');
+  assert.equal(await page.locator('.letter-title-frame h2').textContent(), '2026年度总结');
+  assert.equal(await page.locator('.letter-paragraphs p').count(), 6);
+  assert.equal(await page.locator('.letter-exit span').textContent(), 'Dear-DJOGEM');
   await page.waitForTimeout(1000);
   await page.screenshot({ path: 'verify-out/annual-letter.png' });
   await page.locator('.letter-close').click();
@@ -135,5 +138,5 @@ try {
   await page.evaluate(() => window.annualCleanup());
   await page.waitForTimeout(1600);
   assert.deepEqual(errors, []);
-  console.log('PASS: all twelve cards advance on opening, immediate zero-cost successor, card-name/rarity video frame, early close, drag/drop, free seek, one damage, letter, replay, refresh reset, reset, touch, cleanup');
+  console.log('PASS: all twelve cards advance on opening, immediate zero-cost successor, card-name/rarity video frame, early close, drag/drop, free seek, one damage, two-Fool party, supplied letter and username, replay, refresh reset, reset, touch, cleanup');
 } finally { await browser.close(); }

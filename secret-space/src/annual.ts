@@ -2,7 +2,7 @@ import { annual, type MonthCard } from './annual-data';
 import { loadVlogSources, mountVlog, type VlogSource } from './annual-media';
 import './annual.css';
 import { annualAsset as asset } from './annual-assets';
-import { envelope, letterPaper } from './annual-letter';
+import { annualLetter, envelope, letterPaper } from './annual-letter';
 
 const typeNames = { attack: '攻击', skill: '技能', power: '能力' };
 const rarityNames = { common: '普通', uncommon: '罕见', rare: '稀有' };
@@ -59,7 +59,8 @@ export function renderAnnual(root: HTMLElement): () => void {
       <span tabindex="0" class="relic" data-tip="指挥棒"><img src="${asset('conductors_baton')}" alt="指挥棒"></span>
     </aside>
     <div class="annual-scene">
-      <section class="combatant hero"><div class="actor"><img src="${asset('fool-idle_loop')}" data-idle="${asset('fool-idle_loop')}" data-still="${asset('fool-still')}" alt="愚者"></div><h2>愚者</h2><div class="life hero-life">77 / 77</div><div class="hero-status"><img src="${asset('arrow')}" alt="箭矢"><span class="melody cho"><img src="${asset('symbol_cho')}" alt="啾旋律"></span><span class="melody ki"><img src="${asset('symbol_ki')}" alt="叽旋律"></span></div></section>
+      <section class="combatant hero hero-lead"><div class="actor"><img src="${asset('fool-idle_loop')}" data-idle="${asset('fool-idle_loop')}" data-still="${asset('fool-still')}" alt="愚者 · zbs"></div><h2>zbs</h2><div class="life hero-life">77 / 77</div><div class="hero-status"><img src="${asset('arrow')}" alt="箭矢"><span class="melody cho"><img src="${asset('symbol_cho')}" alt="啾旋律"></span><span class="melody ki"><img src="${asset('symbol_ki')}" alt="叽旋律"></span></div></section>
+      <section class="combatant hero hero-partner"><div class="actor"><img src="${asset('fool-idle_loop')}" data-idle="${asset('fool-idle_loop')}" data-still="${asset('fool-still')}" alt="愚者 · 你"></div><h2>你</h2><div class="life hero-life">77 / 77</div><div class="hero-status"><img src="${asset('arrow')}" alt="箭矢"><span class="melody cho"><img src="${asset('symbol_cho')}" alt="啾旋律"></span><span class="melody ki"><img src="${asset('symbol_ki')}" alt="叽旋律"></span></div></section>
       <button class="combatant queen" aria-label="选择女王为目标" aria-disabled="true"><span class="intent"><img src="${asset('intent_unknown')}" alt="未知意图"></span><span class="actor"><img src="${asset('queen-idle_loop')}" data-idle="${asset('queen-idle_loop')}" data-still="${asset('queen-still')}" alt="女王"></span><span class="creature-name">女王</span><span class="life queen-life"><i></i><span></span></span><span class="target-reticle" aria-hidden="true"></span></button>
       <div class="turn-banner" aria-hidden="true">你的回合</div>
       <div class="annual-hit" aria-hidden="true"></div>
@@ -90,15 +91,21 @@ export function renderAnnual(root: HTMLElement): () => void {
   const settings = $<HTMLDialogElement>('.settings-dialog');
   const victory = $<HTMLDialogElement>('.victory-dialog');
   const letter = $<HTMLDialogElement>('.letter-dialog');
+  letter.setAttribute('aria-label', annualLetter.title);
   const queen = $<HTMLButtonElement>('.queen');
   const hp = () => Math.max(0, annual.bossHp - completed);
 
   function animateActor(selector: string, action: string, duration: number): void {
     if (motion.matches) return;
-    const image = $<HTMLImageElement>(selector + ' .actor img');
-    image.src = asset(action);
-    later(() => { image.src = (motion.matches ? image.dataset.still : image.dataset.idle)!; }, duration);
+    root.querySelectorAll<HTMLImageElement>(selector + ' .actor img').forEach((image, index) => {
+      const play = () => {
+        image.src = asset(action);
+        later(() => { image.src = (motion.matches ? image.dataset.still : image.dataset.idle)!; }, duration);
+      };
+      if (index) later(play, index * 100); else play();
+    });
   }
+
   function clearTarget(): void {
     selected = null;
     battle.classList.remove('targeting');
@@ -114,8 +121,8 @@ export function renderAnnual(root: HTMLElement): () => void {
     $('.queen-life i').style.width = `${(12 - completed) / 12 * 100}%`;
     queen.classList.toggle('defeated', completed === 12);
     $('.discard-pile span').textContent = String(completed);
-    $('.cho').classList.toggle('lit', completed >= 2);
-    $('.ki').classList.toggle('lit', completed >= 5);
+    root.querySelectorAll('.cho').forEach(symbol => symbol.classList.toggle('lit', completed >= 2));
+    root.querySelectorAll('.ki').forEach(symbol => symbol.classList.toggle('lit', completed >= 5));
     const remaining = annual.months.slice(completed);
     $('.annual-hand').style.setProperty('--count', String(remaining.length));
     $('.annual-hand').innerHTML = remaining.map((card, index) => {
@@ -275,6 +282,13 @@ export function renderAnnual(root: HTMLElement): () => void {
   });
   $('.letter-close').addEventListener('click', () => letter.close());
   letter.addEventListener('close', () => letter.classList.remove('opened'));
+  $('.letter-exit').addEventListener('click', () => {
+    // Navigate out as a fallback: browsers may decline to close a tab they did not open by script.
+    stopMedia();
+    letter.close(); victory.close();
+    location.hash = '#/';
+    try { window.close(); } catch { /* The fallback navigation above still exits the battle. */ }
+  });
   $('.end-turn').addEventListener('click', showVictory);
 
   function createCardGhost(button: HTMLElement): HTMLElement {

@@ -31,7 +31,7 @@ The gate compares a SHA-256 hash of what is typed (see `src/gate.ts`), then deri
 
 ## Annual recap
 
-Open `/secret/#/annual` after the existing password gate. The battle has twelve chronological cards.
+Open `/secret/#/annual` after the existing password gate. The battle has twelve chronological cards and two allied Fools, labeled zbs and 你.
 Drag any playable card onto the Queen, including Skills and Powers. The card follows the mouse or touch pointer,
 highlights the target, and flies into her when released. A release elsewhere returns the card to the hand.
 Click a card then the Queen as a keyboard/tap alternative.
@@ -81,8 +81,9 @@ card progression is recorded when the player opens, rather than after watching.
 Cards remain in month order, and replaying a card never spends it or deals damage again. No game audio is added.
 
 The victory screen awards a sealed envelope. Opening it reveals a scrollable letter on paper.
-Fill the title, salutation, paragraphs and signature in `src/annual-letter.ts` when the user supplies their text.
-The letter currently has no body text; no substitute letter has been fabricated.
+The supplied `2026年度总结` text is in `src/annual-letter.ts`, preserving all six lines verbatim.
+The gray Dear-DJOGEM button uses the game's original friend-room button texture. It attempts to close
+the current tab; if the browser refuses script-driven closing, navigation returns to the Secret Space shelf.
 
 ### Verify the annual recap
 
@@ -92,6 +93,8 @@ Start `npm run dev`, then run:
   actual file playback, rarity and art, targeting, discard / replay, fresh-run refresh behavior, phone layout and cleanup.
 - `node scripts/verify-annual-videos.mjs` plays all twelve real supplied films end-to-end at accelerated test speed,
   checking native controls, orientation, metadata and the completed battle.
+- `node scripts/verify-annual-party-letter.mjs` checks the two-Fool layout, exact summary text, username button,
+  actual script-opened tab closing and the restricted-browser fallback.
 - `node scripts/verify-annual-media.mjs` for URL formats, YouTube state handling and errors with a mock API;
   this check does not download or play external videos.
 

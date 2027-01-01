@@ -14,3 +14,5 @@ Source: this computer's installed Steam copy of Slay the Spire 2; no game audio 
   unknown intent, character portrait, draw / discard piles and end turn button.
 
 The website contains rendered visual assets only, with no Spine runtime or game executable code.
+
+- Friend-room username button: original `event_button` texture referenced by `join_friend_button.tscn`, displayed in gray.
