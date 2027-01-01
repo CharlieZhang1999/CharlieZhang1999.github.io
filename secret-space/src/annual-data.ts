@@ -30,3 +30,12 @@ export const annual: { year: number; bossHp: number; months: MonthCard[] } = {
     { name: '愚者', art: 'the_fool', type: 'skill', rarity: 'common', colorless: true, description: '打出你手牌中的<br>随机卡牌。', caption: '走过一年，仍然出发' },
   ].map((card, index) => ({ ...card, month: index + 1 })) as MonthCard[],
 };
+
+/** A sealed shelf gift; keep the battle itself a surprise until unboxing. */
+export const annualGift = {
+  id: `annual-${annual.year}`,
+  from: 'Charlie',
+  subject: '跨年礼物',
+  date: `${annual.year}-12-31`,
+  wrap: { paper: '#35645b', ribbon: '#f3d27a' },
+};

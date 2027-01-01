@@ -31,7 +31,8 @@ The gate compares a SHA-256 hash of what is typed (see `src/gate.ts`), then deri
 
 ## Annual recap
 
-Open `/secret/#/annual` after the existing password gate. The battle has twelve chronological cards and two allied Fools, labeled zbs and 你.
+After the existing password gate, open the green-and-gold 跨年礼物 blind box beside the Christmas gift.
+It lifts its lid and enters `/secret/#/annual`; direct annual links remain supported. The battle has twelve chronological cards and two allied Fools, labeled zbs and 你.
 Drag any playable card onto the Queen, including Skills and Powers. The card follows the mouse or touch pointer,
 highlights the target, and flies into her when released. A release elsewhere returns the card to the hand.
 Click a card then the Queen as a keyboard/tap alternative.

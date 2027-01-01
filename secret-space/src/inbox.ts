@@ -1,4 +1,5 @@
 import type { ECard } from './cards';
+import { annualGift } from './annual-data';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const UNBOXED = 'secret-space-unboxed';
@@ -14,7 +15,7 @@ const fmtDate = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
 /** A wrapped gift box: lid, ribbon and bow, drawn in SVG with the card's own colours. */
-const gift = (c: ECard, i: number) => {
+const gift = (c: Pick<ECard, 'wrap'>, i: number) => {
   const p = c.wrap?.paper ?? '#b4203c', r = c.wrap?.ribbon ?? '#f3d27a';
   return `
   <svg class="gift-svg" viewBox="0 0 200 200" aria-hidden="true" style="--p:${esc(p)};--r:${esc(r)};--d:${(i % 5) * 0.35}s">
@@ -36,9 +37,10 @@ const gift = (c: ECard, i: number) => {
   </svg>`;
 };
 
-/** The shelf: every e-card is a wrapped gift waiting to be unboxed. Clicking one navigates to #/card/<id>. */
+/** The shelf: e-cards and the annual recap use the same wrapped-gift presentation. */
 export function renderInbox(root: HTMLElement, cards: ECard[], opts: { onLock: () => void }): void {
-  const sorted = [...cards].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const sorted = [...cards.map(card => ({ ...card, href: `#/card/${card.id}` })), { ...annualGift, href: '#/annual' }]
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
   const seen = unboxed();
   const n = sorted.length;
   root.innerHTML = `
@@ -52,7 +54,7 @@ export function renderInbox(root: HTMLElement, cards: ECard[], opts: { onLock: (
       <ul class="gifts">
         ${sorted.map((c, i) => `
         <li>
-          <a class="gift ${seen.has(c.id) ? 'opened' : ''}" href="#/card/${esc(c.id)}">
+          <a class="gift ${seen.has(c.id) ? 'opened' : ''}" href="${esc(c.href)}" data-gift="${esc(c.id)}">
             ${gift(c, i)}
             <span class="tag">
               <b>${esc(c.subject)}</b>
@@ -63,9 +65,22 @@ export function renderInbox(root: HTMLElement, cards: ECard[], opts: { onLock: (
         </li>`).join('')}
       </ul>
       <footer class="shelf-foot">
-        <a class="annual-inbox-link" href="#/annual">✧ 把这一年，打成传说<small>年度回忆 · 十二个月的连招</small></a>
         <button id="lock" type="button">Lock the space</button>
       </footer>
     </div>`;
   root.querySelector('#lock')!.addEventListener('click', opts.onLock);
+  const annualBox = root.querySelector<HTMLAnchorElement>(`[data-gift="${annualGift.id}"]`)!;
+  let opening = false;
+  annualBox.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (opening) return;
+    opening = true;
+    annualBox.classList.add('unboxing');
+    annualBox.setAttribute('aria-busy', 'true');
+    const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520;
+    window.setTimeout(() => {
+      if (root.contains(annualBox)) location.hash = annualBox.hash;
+    }, delay);
+  });
 }

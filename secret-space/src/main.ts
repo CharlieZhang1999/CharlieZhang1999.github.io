@@ -4,6 +4,7 @@ import { isUnlocked, lock, renderGate } from './gate';
 import { renderInbox, markUnboxed } from './inbox';
 import { renderCard } from './card';
 import { renderAnnual } from './annual';
+import { annualGift } from './annual-data';
 
 const root = document.getElementById('app')!;
 let cleanup: (() => void) | null = null;
@@ -16,6 +17,7 @@ async function route(): Promise<void> {
   }
   const hash = location.hash || '#/';
   if (hash === '#/annual') {
+    markUnboxed(annualGift.id);
     document.title = '把这一年，打成传说 · Secret Space';
     cleanup = renderAnnual(root);
     return;

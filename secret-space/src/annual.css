@@ -155,8 +155,6 @@
 .victory-dialog h2 { font-size: 64px; font-weight: 400; letter-spacing: 25px; margin: 25px 0 20px 25px; color: #f1db9c; }
 .victory-dialog > span { display: block; color: #b8bd9a; letter-spacing: 5px; }
 .victory-dialog button { display: block; margin: 35px auto 0; padding: 13px 50px; border: 1px solid #ac965e; background: #394c32; color: #f1dfb2; }
-.annual-inbox-link { display: block; margin: 18px auto; color: #f3d27a; text-underline-offset: 6px; font-size: 17px; }
-.annual-inbox-link small { display: block; font-size: 11px; letter-spacing: 2px; color: #c3a9bc; margin-top: 5px; }
 
 @keyframes orb-spin { to { transform: rotate(360deg); } }
 @keyframes annual-hit { 10% { opacity: 1; } 100% { opacity: 0; transform: translateY(-80px); } }
@@ -379,4 +377,13 @@
   .letter-title-frame h2 { padding: 12px 6px; font-size: 22px; letter-spacing: 1px; }
   .letter-paragraphs p { font-size: 18px; line-height: 1.8; margin-bottom: 12px; }
   .letter-exit { height: 62px; font-size: 21px !important; }
+}
+
+/* The annual recap is unboxed from the same shelf as the Christmas gift. */
+.gift.unboxing .gift-svg { animation: none; filter: drop-shadow(0 12px 24px #f3d27a55); }
+.gift.unboxing .lid { transform: translateY(-42px) rotate(-14deg); }
+.gift.unboxing .box { transition: transform .4s; transform: translateY(7px); }
+.gift.unboxing .tag em { color: #35645b; }
+@media (prefers-reduced-motion: reduce) {
+  .gift.unboxing .lid, .gift.unboxing .box { transition: none; }
 }
