@@ -35,9 +35,10 @@ Open `/secret/#/annual` after the existing password gate. The battle has twelve 
 Drag any playable card onto the Queen, including Skills and Powers. The card follows the mouse or touch pointer,
 highlights the target, and flies into her when released. A release elsewhere returns the card to the hand.
 Click a card then the Queen as a keyboard/tap alternative.
-A played month's film returns to the battlefield when it finishes. The next card becomes free,
-the Queen loses exactly one HP, and the played card moves to the discard pile.
-She starts with twelve HP; the twelfth completed card defeats her and awards a sealed letter. Click the discard pile to replay.
+Opening a month's video immediately spends that card, unlocks the next at zero energy,
+and deals one HP of damage to the Queen. Closing before the film ends retains that progress.
+The video opens inside its own card-colored frame, with the real card name and rarity ribbon.
+She starts with twelve HP; the twelfth opened card defeats her. Dismissing the final video reveals the sealed letter. Click the discard pile to replay.
 Options contain a confirmed reset. Progress lives in this browser; this is a viewing flow, not access control.
 
 Card metadata is in `src/annual-data.ts`: class frame, actual rarity banner / portrait border,
@@ -47,7 +48,7 @@ The generated Fool card has a colorless frame. Visual sources are documented in 
 ### Add a month's video
 
 Edit `public/vlogs/2026/videos.json`. Keys `01` through `12` map to one source each. Empty strings leave
-that month unavailable without advancing progress. A file picker appears only in the development preview.
+a quiet unfinished-film state; opening the card still records it as played. A file picker appears only in the development preview.
 The production viewer shows a quiet unfinished-month state.
 
 The published 2026 recap uses direct MP4 for all twelve months, giving every month the same native controls.
@@ -73,9 +74,9 @@ The script preserves the originals and creates H.264/AAC MP4 copies with fast-st
 up to 1080p, original aspect ratio, and a per-file size budget below GitHub's 100 MiB limit.
 The preparation report records durations, dimensions and sizes without absolute private paths.
 
-Both players allow normal forward and backward seeking. Reaching the current film's end, including by seeking,
-finishes that month; subsequent months remain in order. Closing early, unavailable media, or player failure
-does not finish the month. Replays do not deal additional damage. No game audio is added.
+Both players allow normal forward and backward seeking. Ending a film simply closes the player;
+card progression is recorded when the player opens, rather than after watching.
+Cards remain in month order, and replaying a card never spends it or deals damage again. No game audio is added.
 
 The victory screen awards a sealed envelope. Opening it reveals a scrollable letter on paper.
 Fill the title, salutation, paragraphs and signature in `src/annual-letter.ts` when the user supplies their text.

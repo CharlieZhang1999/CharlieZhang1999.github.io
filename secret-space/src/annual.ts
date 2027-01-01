@@ -29,7 +29,7 @@ export function renderAnnual(root: HTMLElement): () => void {
   let disposed = false;
   let selected: number | null = null;
   let active: number | null = null;
-  let resolving = false;
+  let activeWasNew = false;
   let launching = false;
   let mediaCleanup: (() => void) | null = null;
   let localURL = '';
@@ -76,7 +76,7 @@ export function renderAnnual(root: HTMLElement): () => void {
       <button class="end-turn" disabled>结束回合</button>
     </section>
     <footer class="annual-bottom"><span>非官方同人</span><span class="annual-progress" role="status" aria-live="polite"></span></footer>
-    <dialog class="vlog-dialog" aria-label="月度影像"><header class="vlog-heading"><div><small></small><h2></h2></div><button class="vlog-close" aria-label="关闭">×</button></header><div class="vlog-content"></div><p class="vlog-status" role="status" aria-live="polite"></p></dialog>
+    <dialog class="vlog-dialog" aria-label="月度影像"><span class="vlog-card-cost" aria-hidden="true"></span><header class="vlog-heading"><div class="vlog-card-banner"><img src="${asset('banner-common')}" alt=""><h2></h2></div><button class="vlog-close" aria-label="关闭">×</button></header><div class="vlog-portrait-frame"><div class="vlog-content"></div></div><footer class="vlog-card-footer"><span class="vlog-card-type"></span><span class="vlog-card-month"></span></footer><p class="vlog-status" role="status" aria-live="polite"></p></dialog>
     <dialog class="collection-dialog"><header><h2></h2><button class="collection-close" aria-label="关闭">×</button></header><div class="collection-grid"></div></dialog>
     <dialog class="settings-dialog"><h2>已暂停</h2><button class="settings-resume">继续游戏</button><button class="restart">重新开始</button><a href="#/">返回 Secret Space</a></dialog>
     <dialog class="victory-dialog"><p>VICTORY</p><h2>胜利</h2><span>${annual.year}</span><button class="letter-reward" aria-label="打开信封">${envelope}</button><button class="victory-dismiss">回到战场</button></dialog>
@@ -148,7 +148,7 @@ export function renderAnnual(root: HTMLElement): () => void {
     $<SVGPathElement & HTMLElement>('.targeting-line > path').setAttribute('d', `M${sx},${sy} Q${sx},${Math.min(sy, ey) - 90} ${ex},${ey}`);
   }
   function chooseCard(index: number): void {
-    if (launching || resolving || dialog.open || index !== completed) return;
+    if (launching || dialog.open || index !== completed) return;
     if (selected === index) { clearTarget(); return; }
     clearTarget(); selected = index;
     battle.classList.add('targeting');
@@ -171,12 +171,16 @@ export function renderAnnual(root: HTMLElement): () => void {
       playSource({ kind: 'file', url: localURL }, index);
     });
   }
-  function completeMonth(index: number): void {
-    if (disposed || active !== index || index !== completed || resolving) return;
-    resolving = true;
+  function recordCardPlayed(index: number): void {
+    if (disposed || active !== index || index !== completed) return;
     completed++;
     try { localStorage.setItem(storageKey, String(completed)); } catch { /* optional persistence */ }
-    dialog.close();
+    animateActor('.queen', 'queen-hurt', 1720);
+    $('.annual-hit').textContent = '−1';
+    $('.annual-hit').classList.remove('hit');
+    void $('.annual-hit').offsetWidth;
+    $('.annual-hit').classList.add('hit');
+    draw();
   }
   function playSource(source: VlogSource, index: number): void {
     $('.vlog-status').textContent = '';
@@ -186,7 +190,7 @@ export function renderAnnual(root: HTMLElement): () => void {
         dialog.style.setProperty('--video-aspect', `${width} / ${height}`);
         dialog.style.setProperty('--video-ratio', String(width / height));
       },
-      onEnded: () => { if (index < completed) dialog.close(); else completeMonth(index); },
+      onEnded: () => dialog.close(),
       onError: () => {
         const release = mediaCleanup; mediaCleanup = null; release?.();
         if (!disposed && active === index) unavailable(index, true);
@@ -194,11 +198,12 @@ export function renderAnnual(root: HTMLElement): () => void {
     });
   }
   async function beginPlayback(index: number, droppedCard: HTMLElement | null = null): Promise<void> {
-    if (launching || resolving || dialog.open || index > completed) return;
+    if (launching || dialog.open || index > completed) return;
     launching = true;
     clearTarget();
     collection.close();
     active = index;
+    activeWasNew = index === completed;
     const card = annual.months[index];
     const handCard = root.querySelector<HTMLElement>(`.annual-hand [data-month="${index}"]`);
     if (handCard) {
@@ -207,8 +212,15 @@ export function renderAnnual(root: HTMLElement): () => void {
       flyCardToQueen(ghost);
     } else droppedCard?.remove();
     animateActor('.hero', card.type === 'attack' ? 'fool-shoot' : 'fool-idle_loop', 1450);
-    $('.vlog-heading small').textContent = `${annual.year} / ${String(card.month).padStart(2, '0')}`;
-    $('.vlog-heading h2').textContent = card.caption;
+    dialog.className = `vlog-dialog rarity-${card.rarity}${card.colorless ? ' colorless' : ''}`;
+    dialog.setAttribute('aria-label', `${card.name} · ${monthNames[index]}`);
+    dialog.style.setProperty('--vlog-card-frame', `url("${asset(`frame-${card.colorless ? 'colorless-' : ''}${card.type}`)}")`);
+    $<HTMLImageElement>('.vlog-card-banner img').src = asset(`banner-${card.rarity}`);
+    $('.vlog-heading h2').textContent = card.name;
+    $('.vlog-card-type').textContent = typeNames[card.type];
+    $('.vlog-card-month').textContent = monthNames[index];
+    $('.vlog-card-cost').textContent = index === 0 ? '1' : '0';
+    $('.vlog-card-cost').classList.toggle('free', index !== 0);
     $('.vlog-status').textContent = '';
     dialog.classList.remove('portrait');
     dialog.style.removeProperty('--video-aspect');
@@ -219,12 +231,13 @@ export function renderAnnual(root: HTMLElement): () => void {
     later(() => {
       launching = false;
       dialog.showModal();
+      if (activeWasNew) recordCardPlayed(index);
       const source = sources.get(card.month);
       if (source) playSource(source, index); else unavailable(index);
-    }, motion.matches || index < completed ? 0 : 480);
+    }, motion.matches || !activeWasNew ? 0 : 480);
   }
   function showCollection(discardOnly: boolean): void {
-    if (launching || resolving || dialog.open) return;
+    if (launching || dialog.open) return;
     clearTarget();
     $('.collection-dialog h2').textContent = discardOnly ? '弃牌堆' : '牌组';
     const cards = discardOnly ? annual.months.slice(0, completed) : annual.months;
@@ -235,25 +248,19 @@ export function renderAnnual(root: HTMLElement): () => void {
   queen.addEventListener('click', () => { if (selected !== null) void beginPlayback(selected); });
   $('.vlog-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
-    stopMedia(); active = null;
+    if (disposed) return;
+    const awardLetter = activeWasNew && completed === 12;
+    stopMedia(); active = null; activeWasNew = false;
     root.querySelector('.pending')?.classList.remove('pending');
-    if (resolving) {
-      animateActor('.queen', 'queen-hurt', 1720);
-      $('.annual-hit').textContent = '−1';
-      $('.annual-hit').classList.remove('hit');
-      void $('.annual-hit').offsetWidth;
-      $('.annual-hit').classList.add('hit');
-      draw();
-      const ready = root.querySelector<HTMLElement>('.month-card.ready');
-      if (ready && matchMedia('(max-width: 650px)').matches) ready.scrollIntoView({ block: 'nearest', inline: 'center', behavior: motion.matches ? 'instant' : 'smooth' });
-      if (focusAfterPlayback) ready?.focus({ preventScroll: true });
-      later(() => { resolving = false; if (completed === 12) showVictory(); }, motion.matches ? 0 : 850);
-    } else if (focusAfterPlayback) root.querySelector<HTMLElement>('.month-card.ready')?.focus({ preventScroll: true });
+    const ready = root.querySelector<HTMLElement>('.month-card.ready');
+    if (ready && matchMedia('(max-width: 650px)').matches) ready.scrollIntoView({ block: 'nearest', inline: 'center', behavior: motion.matches ? 'instant' : 'smooth' });
+    if (focusAfterPlayback) ready?.focus({ preventScroll: true });
+    if (awardLetter) later(showVictory, motion.matches ? 0 : 220);
   });
   $('.discard-pile').addEventListener('click', () => showCollection(true));
   $('.deck-button').addEventListener('click', () => showCollection(false));
   $('.collection-close').addEventListener('click', () => collection.close());
-  $('.settings-button').addEventListener('click', () => { if (!launching && !resolving) { clearTarget(); settings.showModal(); } });
+  $('.settings-button').addEventListener('click', () => { if (!launching) { clearTarget(); settings.showModal(); } });
   $('.settings-resume').addEventListener('click', () => settings.close());
   $('.restart').addEventListener('click', () => {
     if (!confirm('重新开始这场战斗？')) return;
@@ -262,7 +269,7 @@ export function renderAnnual(root: HTMLElement): () => void {
     settings.close(); victory.close(); letter.close(); draw();
   });
   function showVictory(): void {
-    if (completed === 12 && !victory.open && !letter.open) victory.showModal();
+    if (completed === 12 && !dialog.open && !victory.open && !letter.open) victory.showModal();
   }
   $('.victory-dismiss').addEventListener('click', () => victory.close());
   $('.letter-reward').addEventListener('click', () => {
@@ -312,7 +319,7 @@ export function renderAnnual(root: HTMLElement): () => void {
     }, 320);
   }
   function startDrag(button: HTMLButtonElement, event: PointerEvent): void {
-    if (button.disabled || launching || resolving || dialog.open || !event.isPrimary || event.button !== 0) return;
+    if (button.disabled || launching || dialog.open || !event.isPrimary || event.button !== 0) return;
     focusAfterPlayback = false;
     drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, index: Number(button.dataset.month), button, ghost: null, lastX: event.clientX };
     try { button.setPointerCapture(event.pointerId); } catch { /* Synthetic events do not own a native pointer. */ }

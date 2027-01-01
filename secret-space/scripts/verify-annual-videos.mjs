@@ -33,6 +33,7 @@ try {
     if (month === 3 || month === 4) await page.screenshot({ path: `verify-out/annual-video-${metadata.height > metadata.width ? 'portrait' : 'landscape'}.png` });
     // Decode and play the complete real file at an accelerated test speed, without seeking.
     await page.locator('video').evaluate(async video => { video.muted = true; video.playbackRate = 16; await video.play(); });
+    await page.waitForFunction(() => !document.querySelector('.vlog-dialog').open, undefined, { timeout: 120000 });
     await page.waitForFunction(count => document.querySelector('.annual-progress').textContent === `${String(count).padStart(2, '0')} / 12`, month, { timeout: 120000 });
     report.push({ month, ...metadata });
     console.log(`PASS ${String(month).padStart(2, '0')}: ${metadata.width}×${metadata.height}, ${metadata.duration.toFixed(2)}s, native controls, full completion`);

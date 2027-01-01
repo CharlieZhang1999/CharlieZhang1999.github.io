@@ -48,7 +48,7 @@ try {
     await page.mouse.up();
     if (hit) await page.waitForFunction(() => document.querySelector('.vlog-dialog').open);
     else {
-      await page.waitForTimeout(300);
+      await page.waitForFunction(() => !document.querySelector('.dragging-card') && !document.querySelector('.pending'));
       assert.equal(await page.locator('.dragging-card').count(), 0);
       assert.equal(await page.locator('.pending').count(), 0);
       assert.equal(await page.locator('.vlog-dialog').evaluate(dialog => dialog.open), false);
@@ -56,27 +56,40 @@ try {
   };
   await dragCard(0, false);
   await dragCard(0);
+  assert.equal(await page.locator('.annual-progress').textContent(), '01 / 12');
+  assert.equal(await page.locator('.queen-life > span').textContent(), '11 / 12');
+  assert.equal(await page.locator('.annual-hand [data-month="1"] .card-cost').textContent(), '0');
+  await page.locator('input[type=file]').setInputFiles(fixture);
+  await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
+  await page.locator('video').evaluate(video => { video.pause(); video.currentTime = video.duration * .65; });
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('video').evaluate(video => Math.abs(video.currentTime - video.duration * .65) < .08), true);
+  await page.locator('video').evaluate(video => { video.currentTime = .2; });
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('video').evaluate(video => Math.abs(video.currentTime - .2) < .08), true);
   await page.locator('.vlog-close').click();
-  assert.equal(await page.locator('.queen-life > span').textContent(), '12 / 12');
-  for (let index = 0; index < 12; index++) {
+  assert.equal(await page.locator('.queen-life > span').textContent(), '11 / 12');
+  for (let index = 1; index < 12; index++) {
+    const name = await page.locator(`.annual-hand [data-month="${index}"] > strong`).textContent();
     await dragCard(index);
-    await page.locator('input[type=file]').setInputFiles(fixture);
-    await page.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
-    if (index === 0) {
-      await page.locator('video').evaluate(video => { video.pause(); video.currentTime = video.duration * .65; });
-      await page.waitForTimeout(200);
-      assert.equal(await page.locator('video').evaluate(video => Math.abs(video.currentTime - video.duration * .65) < .08), true);
-      await page.locator('video').evaluate(video => { video.currentTime = .2; });
-      await page.waitForTimeout(200);
-      assert.equal(await page.locator('video').evaluate(video => Math.abs(video.currentTime - .2) < .08), true);
-    }
-    await page.locator('video').evaluate(async video => { video.muted = true; video.currentTime = video.duration - .12; await video.play(); });
-    await page.waitForFunction(count => document.querySelector('.annual-progress').textContent === `${String(count).padStart(2, '0')} / 12`, index + 1);
+    assert.equal(await page.locator('.vlog-heading h2').textContent(), name);
+    assert.equal(await page.locator('.annual-progress').textContent(), `${String(index + 1).padStart(2, '0')} / 12`);
     assert.equal(await page.locator('.queen-life > span').textContent(), `${11 - index} / 12`);
     assert.equal(await page.locator('.annual-hand .month-card').count(), 11 - index);
-    assert.equal(await page.locator('.discard-pile span').textContent(), String(index + 1));
-    assert.equal(await page.locator('.annual-hit').textContent(), '−1');
-    console.log(`PASS ${index + 1}: drag card, seekable video, exactly one damage`);
+    if (index < 11) assert.equal(await page.locator('.annual-hand .month-card.ready .card-cost').textContent(), '0');
+    if (index === 3) {
+      assert.equal(await page.locator('.vlog-heading h2').textContent(), '万事无忧');
+      assert.match(await page.locator('.vlog-card-banner img').getAttribute('src'), /banner-uncommon/);
+      assert.equal(await page.locator('.vlog-card-type').textContent(), '能力');
+      assert.equal(await page.locator('.vlog-card-month').textContent(), '四月');
+      assert.equal(await page.getByText('慢一点，也没关系', { exact: true }).count(), 0);
+    }
+    assert.equal(await page.locator('.victory-dialog').evaluate(dialog => dialog.open), false);
+    // Closing an unplayed film still leaves the card spent, without charging damage twice.
+    await page.locator('.vlog-close').click();
+    await page.waitForTimeout(30);
+    assert.equal(await page.locator('.queen-life > span').textContent(), `${11 - index} / 12`);
+    console.log(`PASS ${index + 1}: opening spends card, next card free immediately, early close retains progress`);
   }
   await page.waitForFunction(() => document.querySelector('.victory-dialog').open);
   await page.locator('.letter-reward').click();
@@ -90,7 +103,7 @@ try {
   assert.equal(await page.locator('.collection-card').count(), 12);
   await page.locator('[data-replay="0"]').click();
   await page.waitForFunction(() => document.querySelector('.vlog-dialog').open);
-  await page.locator('input[type=file]').setInputFiles(fixture);
+  await page.locator('.vlog-close').click();
   await page.waitForFunction(() => !document.querySelector('.vlog-dialog').open);
   assert.equal(await page.locator('.queen-life > span').textContent(), '0 / 12');
   await page.evaluate(() => window.annualCleanup());
@@ -120,5 +133,5 @@ try {
   await page.evaluate(() => window.annualCleanup());
   await page.waitForTimeout(1600);
   assert.deepEqual(errors, []);
-  console.log('PASS: all twelve types drag/drop, cancel, free seek, one damage per card, exact kill, letter reward/open, empty user text slot, replay, persistence, reset, touch and cleanup');
+  console.log('PASS: all twelve cards advance on opening, immediate zero-cost successor, card-name/rarity video frame, early close, drag/drop, free seek, one damage, letter, replay, persistence, reset, touch, cleanup');
 } finally { await browser.close(); }
