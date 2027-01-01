@@ -31,7 +31,7 @@ try {
     const box = await page.locator('.vlog-dialog').boundingBox();
     assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 1441 && box.y + box.height <= 901);
     if (month === 3 || month === 4) await page.screenshot({ path: `verify-out/annual-video-${metadata.height > metadata.width ? 'portrait' : 'landscape'}.png` });
-    // Decode and play the complete real file at an accelerated test speed, without seeking or changing the watch frontier.
+    // Decode and play the complete real file at an accelerated test speed, without seeking.
     await page.locator('video').evaluate(async video => { video.muted = true; video.playbackRate = 16; await video.play(); });
     await page.waitForFunction(count => document.querySelector('.annual-progress').textContent === `${String(count).padStart(2, '0')} / 12`, month, { timeout: 120000 });
     report.push({ month, ...metadata });

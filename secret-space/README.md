@@ -32,9 +32,12 @@ The gate compares a SHA-256 hash of what is typed (see `src/gate.ts`), then deri
 ## Annual recap
 
 Open `/secret/#/annual` after the existing password gate. The battle has twelve chronological cards.
-Click an Attack and then the Queen (or drag the Attack onto her); Skills and Powers play immediately.
+Drag any playable card onto the Queen, including Skills and Powers. The card follows the mouse or touch pointer,
+highlights the target, and flies into her when released. A release elsewhere returns the card to the hand.
+Click a card then the Queen as a keyboard/tap alternative.
 A played month's film returns to the battlefield when it finishes. The next card becomes free,
-the Queen takes damage, and the played card moves to the discard pile. Click the discard pile to replay.
+the Queen loses exactly one HP, and the played card moves to the discard pile.
+She starts with twelve HP; the twelfth completed card defeats her and awards a sealed letter. Click the discard pile to replay.
 Options contain a confirmed reset. Progress lives in this browser; this is a viewing flow, not access control.
 
 Card metadata is in `src/annual-data.ts`: class frame, actual rarity banner / portrait border,
@@ -70,8 +73,13 @@ The script preserves the originals and creates H.264/AAC MP4 copies with fast-st
 up to 1080p, original aspect ratio, and a per-file size budget below GitHub's 100 MiB limit.
 The preparation report records durations, dimensions and sizes without absolute private paths.
 
-Both players track watched progress separately from the seek position. Seeking to an unwatched ending,
-closing early, unavailable media, or a player failure does not finish the month. No game audio is added.
+Both players allow normal forward and backward seeking. Reaching the current film's end, including by seeking,
+finishes that month; subsequent months remain in order. Closing early, unavailable media, or player failure
+does not finish the month. Replays do not deal additional damage. No game audio is added.
+
+The victory screen awards a sealed envelope. Opening it reveals a scrollable letter on paper.
+Fill the title, salutation, paragraphs and signature in `src/annual-letter.ts` when the user supplies their text.
+The letter currently has no body text; no substitute letter has been fabricated.
 
 ### Verify the annual recap
 

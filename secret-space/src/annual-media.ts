@@ -18,32 +18,10 @@ export function parseVlogSource(value: string, base = location.href): VlogSource
   } catch { return null; }
 }
 
-/** Playback progress is separate from the playhead, so seeking to the end cannot finish a month. */
-class WatchProgress {
-  frontier = 0;
-  private position = 0;
-  private stamp = performance.now();
-  sample(position: number, rate = 1): boolean {
-    if (!Number.isFinite(position) || position < 0) return false;
-    const now = performance.now();
-    const allowance = (now - this.stamp) / 1000 * Math.max(1, rate) + .55;
-    const allowed = position <= this.frontier + allowance && position <= this.position + allowance;
-    if (allowed) { this.frontier = Math.max(this.frontier, position); this.position = position; }
-    else this.position = this.frontier;
-    this.stamp = now;
-    return allowed;
-  }
-  ended(duration: number): boolean { return Number.isFinite(duration) && duration > 0 && this.frontier >= duration - .4; }
-}
-
 interface YouTubePlayer {
   playVideo(): void;
   destroy(): void;
-  getCurrentTime(): number;
   getDuration(): number;
-  getPlayerState(): number;
-  getPlaybackRate(): number;
-  seekTo(time: number, allowSeekAhead: boolean): void;
   getIframe(): HTMLIFrameElement;
 }
 interface YouTubeAPI { Player: new (node: HTMLElement, options: Record<string, unknown>) => YouTubePlayer; }
@@ -69,12 +47,11 @@ function loadYouTube(): Promise<YouTubeAPI> {
   return youtubeReady;
 }
 
-export function mountVlog(host: HTMLElement, source: VlogSource, options: { replay: boolean; onEnded: () => void; onError: () => void; onLayout?: (width: number, height: number) => void }): () => void {
+export function mountVlog(host: HTMLElement, source: VlogSource, options: { onEnded: () => void; onError: () => void; onLayout?: (width: number, height: number) => void }): () => void {
   let disposed = false;
   let finished = false;
-  const watch = new WatchProgress();
-  const finish = (duration: number) => {
-    if (disposed || finished || (!options.replay && !watch.ended(duration))) return;
+  const finish = () => {
+    if (disposed || finished) return;
     finished = true;
     options.onEnded();
   };
@@ -83,31 +60,19 @@ export function mountVlog(host: HTMLElement, source: VlogSource, options: { repl
     const video = document.createElement('video');
     video.controls = true; video.playsInline = true; video.preload = 'metadata';
     video.setAttribute('aria-label', '月度影像'); video.setAttribute('controlslist', 'nodownload');
-    const sample = () => {
-      if (options.replay) return;
-      if (!watch.sample(video.currentTime, video.playbackRate)) video.currentTime = watch.frontier;
-    };
     video.addEventListener('loadedmetadata', () => {
       if (!disposed && video.videoWidth && video.videoHeight) options.onLayout?.(video.videoWidth, video.videoHeight);
     });
-    video.addEventListener('timeupdate', sample);
-    video.addEventListener('seeking', () => { if (!options.replay && video.currentTime > watch.frontier + .4) video.currentTime = watch.frontier; });
-    video.addEventListener('ended', () => { sample(); finish(video.duration); });
+    video.addEventListener('ended', finish);
     video.addEventListener('error', () => { if (!disposed) options.onError(); });
     host.append(video); video.src = source.url;
     void video.play().catch(() => { /* Native controls remain available when autoplay is blocked. */ });
     return () => { disposed = true; video.pause(); video.removeAttribute('src'); video.load(); video.remove(); };
   }
   let player: YouTubePlayer | null = null;
-  let poll = 0;
   const placeholder = document.createElement('div'); placeholder.className = 'youtube-player'; host.append(placeholder);
   void loadYouTube().then(YT => {
     if (disposed) return;
-    const sample = () => {
-      if (!player || disposed || options.replay) return;
-      const time = player.getCurrentTime();
-      if (!watch.sample(time, player.getPlaybackRate())) player.seekTo(watch.frontier, true);
-    };
     player = new YT.Player(placeholder, {
       host: 'https://www.youtube-nocookie.com',
       videoId: source.id, width: '100%', height: '100%',
@@ -118,14 +83,13 @@ export function mountVlog(host: HTMLElement, source: VlogSource, options: { repl
           const frame = player?.getIframe();
           if (frame) { frame.title = '月度影像'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; }
           player?.playVideo();
-          poll = window.setInterval(sample, 250);
         },
-        onStateChange: (event: { data: number }) => { if (!disposed && event.data === 0 && player) { sample(); finish(player.getDuration()); } },
+        onStateChange: (event: { data: number }) => { if (!disposed && event.data === 0 && player && player.getDuration() > 0) finish(); },
         onError: () => { if (!disposed) options.onError(); },
       },
     });
   }).catch(() => { if (!disposed) options.onError(); });
-  return () => { disposed = true; clearInterval(poll); player?.destroy(); host.replaceChildren(); };
+  return () => { disposed = true; player?.destroy(); host.replaceChildren(); };
 }
 
 /** One editable file holds all twelve sources; empty months can be filled at any time. */

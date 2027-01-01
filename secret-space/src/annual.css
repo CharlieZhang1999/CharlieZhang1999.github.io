@@ -85,7 +85,7 @@
 .energy b { z-index: 1; font: bold 43px Georgia; color: #fff4b2; -webkit-text-stroke: 1px #5c4115; text-shadow: 2px 2px 2px #000; }
 .energy > span { z-index: 1; font: bold 17px Georgia; margin: 16px 0 0 4px; }
 .annual-hand { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; width: calc(100% - 310px); max-width: 1150px; height: 245px; padding: 0 30px; pointer-events: none; }
-.month-card { position: relative; flex: 0 0 var(--card-width); height: auto; aspect-ratio: 300 / 422; margin: 0 clamp(-40px, -2.9vw, -28px); border: 0 !important; border-radius: 0; background: none !important; padding: 0 !important; transform: translateY(var(--lift, 0px)) rotate(var(--tilt, 0deg)); transform-origin: 50% 125%; transition: transform .18s, filter .18s; isolation: isolate; color: #fff0d5 !important; font-size: 14px; text-shadow: 1px 1px 2px #000; filter: drop-shadow(0 5px 6px #0009); pointer-events: auto; }
+.month-card { text-align: center; position: relative; flex: 0 0 var(--card-width); height: auto; aspect-ratio: 300 / 422; margin: 0 clamp(-40px, -2.9vw, -28px); border: 0 !important; border-radius: 0; background: none !important; padding: 0 !important; transform: translateY(var(--lift, 0px)) rotate(var(--tilt, 0deg)); transform-origin: 50% 125%; transition: transform .18s, filter .18s; isolation: isolate; color: #fff0d5 !important; font-size: 14px; text-shadow: 1px 1px 2px #000; filter: drop-shadow(0 5px 6px #0009); pointer-events: auto; }
 .month-card img { position: absolute; pointer-events: none; }
 .card-frame { inset: 0; width: 100%; height: 100%; z-index: 1; }
 .card-portrait { left: 8.33%; top: 10.2%; width: 83.34%; height: 45%; object-fit: cover; z-index: 2; clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%); }
@@ -245,6 +245,58 @@
   .collection-card { width: min(100%, 143px); }
   .collection-dialog h2 { font-size: 21px; }
   .target-reticle { inset: 14% 10% 19%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .annual * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Every card can be lifted and dragged onto the Queen. */
+.annual-hand .month-card.ready { touch-action: none; user-select: none; cursor: grab; }
+.annual.dragging, .annual.dragging * { cursor: grabbing !important; }
+.dragging-card, .card-ghost { position: fixed; margin: 0 !important; z-index: 50; pointer-events: none; transform-origin: 50% 58%; transition: none !important; animation: none; filter: drop-shadow(0 15px 15px #0009) drop-shadow(0 0 5px #e5d69b88); }
+.dragging-card { border-radius: 7px; }
+.queen.drop-ready .target-reticle { opacity: 1; transform: scale(1); }
+.queen.drop-ready .actor { filter: brightness(1.14) drop-shadow(0 0 15px #e2c46b99); }
+.annual.dragging .targeting-line > path { stroke-dasharray: 7 11; animation: target-flow .8s linear infinite; }
+.card-impact { position: fixed; width: 100px; height: 100px; z-index: 51; border: 3px solid #ffe8a3; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff1bc66, #efce7044 35%, transparent 68%); box-shadow: 0 0 25px #f9d57499, inset 0 0 20px #fff0bb66; animation: card-impact .5s both; }
+@keyframes target-flow { to { stroke-dashoffset: -36; } }
+@keyframes card-impact { from { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
+
+/* The final battle reward is a sealed letter; the user's text will fill the paper later. */
+.victory-dialog .letter-reward { display: block; position: relative; width: 240px; height: 148px; padding: 0; border: none; margin: 32px auto 16px; background: none; filter: drop-shadow(0 12px 12px #0007); transition: transform .25s, filter .25s; }
+.victory-dialog .letter-reward:hover { transform: translateY(-6px) rotate(-2deg); filter: drop-shadow(0 15px 15px #0008) drop-shadow(0 0 12px #f3d98e44); }
+.envelope-back, .envelope-flap, .envelope-pocket { display: block; position: absolute; inset: 0; border-radius: 4px; }
+.envelope-back { background: #dbc8a2; box-shadow: inset 0 0 0 1px #aa8e5d; }
+.envelope-flap { z-index: 3; height: 65%; bottom: auto; background: linear-gradient(#f4e9cd, #d0b98e); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; }
+.envelope-pocket { z-index: 2; background: linear-gradient(150deg, #eadabd, #dac49c); clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%); box-shadow: inset 0 -1px 2px #987d4b88; }
+.envelope-pocket::after { content: ''; position: absolute; inset: 25% 0 0; background: linear-gradient(#ead9b9, #e8d5b0); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.envelope-seal { position: absolute; z-index: 4; left: calc(50% - 22px); top: calc(50% - 14px); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 48% 52% 45% 55%; background: radial-gradient(circle at 35% 25%, #ba4b42, #742b2d); border: 2px solid #9b3b35; box-shadow: 1px 3px 4px #0005, inset 0 0 0 3px #b86a5344; color: #e4b87c; font: 25px Georgia; text-shadow: 0 1px #4f171d; }
+.victory-dialog .victory-dismiss { margin-top: 24px; font-size: 14px; padding: 10px 28px; }
+.annual .letter-dialog { width: min(720px, calc(100% - 32px)); max-width: 720px; max-height: 90dvh; overflow: visible; border: 0; padding: 0; background: transparent; box-shadow: none; }
+.letter-dialog::backdrop { background: #081009dc !important; }
+.letter-close { position: absolute; z-index: 10; right: 10px; top: 8px; width: 42px; height: 42px; color: #806a4c; font: 30px Georgia !important; text-shadow: none; }
+.letter-stage { position: relative; height: min(74dvh, 680px); perspective: 1200px; }
+.letter-opening-envelope { position: absolute; z-index: 2; width: min(460px, 92%); height: 270px; left: 50%; top: 50%; transform: translate(-50%, -50%); filter: drop-shadow(0 18px 24px #0008); transition: opacity .5s .6s, transform .8s .35s; }
+.letter-opening-envelope .envelope-flap { transition: transform .65s, z-index 0s .3s; backface-visibility: hidden; }
+.letter-opening-envelope .envelope-seal { transition: opacity .25s; }
+.annual-letter-paper { position: relative; z-index: 1; height: 100%; overflow-y: auto; background: linear-gradient(100deg, #ece0c5, #fff5df 15%, #f8edd5 90%, #e9d8b5); color: #554332; border: 1px solid #cbb589; border-radius: 3px; box-shadow: 0 15px 50px #0007, inset 0 0 40px #c5ae7833; text-shadow: none; transform: translateY(105px) scale(.8); opacity: 0; pointer-events: none; transition: transform .8s .35s, opacity .6s .35s; font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', Georgia, serif; scrollbar-width: thin; scrollbar-color: #bca779 transparent; }
+.letter-paper-inner { padding: 40px 55px 55px; min-height: 100%; background: repeating-linear-gradient(transparent 0 39px, #c0a77a0b 39px 40px); }
+.letter-paper-mark { display: block; text-align: center; color: #b69b60; font-size: 24px; }
+.annual-letter-paper h2 { text-align: center; font-size: 27px; font-weight: 400; letter-spacing: 4px; margin: 13px 0 35px; }
+.annual-letter-paper p { font-size: 20px; line-height: 2; white-space: pre-wrap; margin: 0 0 20px; }
+.letter-paragraphs { min-height: 180px; }
+.letter-signature { text-align: right; margin-top: 35px !important; }
+.letter-dialog.opened .letter-opening-envelope { opacity: 0; transform: translate(-50%, 20%) scale(.92); pointer-events: none; }
+.letter-dialog.opened .envelope-flap { transform: rotateX(165deg); z-index: 0; }
+.letter-dialog.opened .envelope-seal { opacity: 0; }
+.letter-dialog.opened .annual-letter-paper { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; z-index: 3; }
+@media (max-width: 650px) {
+  .victory-dialog .letter-reward { width: 210px; height: 130px; }
+  .letter-stage { height: 76dvh; }
+  .letter-paper-inner { padding: 35px 24px; }
+  .annual-letter-paper h2 { font-size: 22px; letter-spacing: 2px; }
+  .annual-letter-paper p { font-size: 18px; line-height: 1.9; }
+  .letter-opening-envelope { height: 210px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .annual * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

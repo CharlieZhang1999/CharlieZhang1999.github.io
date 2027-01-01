@@ -41,18 +41,18 @@ try {
     } };
     const { mountVlog } = await import('/secret/src/annual-media.ts');
     const host = document.createElement('div'); document.body.append(host);
-    window.disposePlayer = mountVlog(host, { kind: 'youtube', id: 'abcdefghijk' }, { replay: false, onEnded() { window.mock.ended++; }, onError() { throw new Error('unexpected error'); } });
+    window.disposePlayer = mountVlog(host, { kind: 'youtube', id: 'abcdefghijk' }, { onEnded() { window.mock.ended++; }, onError() { throw new Error('unexpected error'); } });
   });
   await page.waitForTimeout(100);
-  await page.evaluate(() => { window.mock.time = 2; window.mock.options.events.onStateChange({ data: 0 }); });
+  await page.evaluate(() => { window.mock.time = 1.5; window.mock.options.events.onStateChange({ data: 1 }); });
+  await page.waitForTimeout(350);
+  assert.equal(await page.evaluate(() => window.mock.time), 1.5);
+  assert.equal(await page.evaluate(() => window.mock.seeks.length), 0);
+  await page.evaluate(() => { window.mock.time = .25; });
+  await page.waitForTimeout(350);
+  assert.equal(await page.evaluate(() => window.mock.time), .25);
   assert.equal(await page.evaluate(() => window.mock.ended), 0);
-  assert.equal(await page.evaluate(() => window.mock.seeks.length > 0), true);
-  for (let tick = 1; tick <= 8; tick++) {
-    await page.waitForTimeout(260);
-    await page.evaluate(time => { window.mock.time = time; }, tick / 4);
-  }
-  await page.waitForTimeout(280);
-  await page.evaluate(() => window.mock.options.events.onStateChange({ data: 0 }));
+  await page.evaluate(() => { window.mock.time = 2; window.mock.options.events.onStateChange({ data: 0 }); });
   assert.equal(await page.evaluate(() => window.mock.ended), 1);
   await page.evaluate(() => { window.disposePlayer(); window.mock.options.events.onStateChange({ data: 0 }); });
   assert.equal(await page.evaluate(() => window.mock.ended), 1);
@@ -66,9 +66,9 @@ try {
     const { mountVlog } = await import('/secret/src/annual-media.ts');
     window.failed = false; window.finished = false;
     const host = document.createElement('div'); document.body.append(host);
-    mountVlog(host, { kind: 'youtube', id: 'abcdefghijk' }, { replay: false, onEnded() { window.finished = true; }, onError() { window.failed = true; } });
+    mountVlog(host, { kind: 'youtube', id: 'abcdefghijk' }, { onEnded() { window.finished = true; }, onError() { window.failed = true; } });
   });
   await failurePage.waitForFunction(() => window.failed);
   assert.equal(await failurePage.evaluate(() => window.finished), false);
-  console.log('PASS: file and YouTube URL parsing, YouTube completion, seek guard, cleanup, loader failure without completion (mock API, no external videos)');
+  console.log('PASS: file and YouTube URL parsing, free forward/backward seeking, single YouTube completion, cleanup, loader failure without completion (mock API, no external videos)');
 } finally { await browser.close(); }

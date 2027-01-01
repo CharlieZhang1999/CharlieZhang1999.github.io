@@ -14,7 +14,7 @@ export interface MonthCard {
 /** Rarity changes the banner and portrait border; the Fool's class frame stays yellow. */
 export const annual: { year: number; bossHp: number; months: MonthCard[] } = {
   year: 2026,
-  bossHp: 720,
+  bossHp: 12,
   months: [
     { name: '快速射击', art: 'quick_shot', type: 'attack', rarity: 'common', description: '发射一支<em>箭矢</em>，<br>造成 <b>10</b> 点伤害。', caption: '故事从这里开始' },
     { name: '啾 坚定', art: 'cho_firm', type: 'skill', rarity: 'common', description: '获得<em>格挡</em>。<br>如果拥有<em>箭矢</em>，<br>再额外获得一次<em>格挡</em>。', caption: '把平凡过成趣事' },
