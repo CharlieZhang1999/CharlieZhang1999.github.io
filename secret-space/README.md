@@ -39,7 +39,9 @@ Opening a month's video immediately spends that card, unlocks the next at zero e
 and deals one HP of damage to the Queen. Closing before the film ends retains that progress.
 The video opens inside its own card-colored frame, with the real card name and rarity ribbon.
 She starts with twelve HP; the twelfth opened card defeats her. Dismissing the final video reveals the sealed letter. Click the discard pile to replay.
-Options contain a confirmed reset. Progress lives in this browser; this is a viewing flow, not access control.
+Options contain a confirmed reset. Progress lives only in the active battle: refreshing or re-entering
+starts again from January, one energy and twelve boss HP. Old saved checkpoints are removed on entry.
+This is a viewing flow, not access control.
 
 Card metadata is in `src/annual-data.ts`: class frame, actual rarity banner / portrait border,
 month, illustration and caption. The three requested favorites are Cho Firm, Ki Whip and Repeat Shot.
@@ -87,7 +89,7 @@ The letter currently has no body text; no substitute letter has been fabricated.
 Start `npm run dev`, then run:
 
 - `node scripts/verify-annual.mjs /absolute/path/to/short-test-video.mp4` for the full twelve-month battle,
-  actual file playback, rarity and art, targeting, discard / replay, persistence, phone layout and cleanup.
+  actual file playback, rarity and art, targeting, discard / replay, fresh-run refresh behavior, phone layout and cleanup.
 - `node scripts/verify-annual-videos.mjs` plays all twelve real supplied films end-to-end at accelerated test speed,
   checking native controls, orientation, metadata and the completed battle.
 - `node scripts/verify-annual-media.mjs` for URL formats, YouTube state handling and errors with a mock API;

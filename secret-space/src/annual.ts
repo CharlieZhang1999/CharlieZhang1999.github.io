@@ -20,12 +20,9 @@ function cardFace(card: MonthCard, cost: number, index: number): string {
 }
 
 export function renderAnnual(root: HTMLElement): () => void {
-  const storageKey = `secret-annual-${annual.year}`;
+  // Each visit is a new run; remove checkpoints saved by older releases.
   let completed = 0;
-  try {
-    const value = Number(localStorage.getItem(storageKey));
-    if (Number.isInteger(value)) completed = Math.max(0, Math.min(12, value));
-  } catch { /* Progress persistence is optional. */ }
+  try { localStorage.removeItem(`secret-annual-${annual.year}`); } catch { /* Storage is optional. */ }
   let disposed = false;
   let selected: number | null = null;
   let active: number | null = null;
@@ -174,7 +171,6 @@ export function renderAnnual(root: HTMLElement): () => void {
   function recordCardPlayed(index: number): void {
     if (disposed || active !== index || index !== completed) return;
     completed++;
-    try { localStorage.setItem(storageKey, String(completed)); } catch { /* optional persistence */ }
     animateActor('.queen', 'queen-hurt', 1720);
     $('.annual-hit').textContent = '−1';
     $('.annual-hit').classList.remove('hit');
@@ -265,7 +261,6 @@ export function renderAnnual(root: HTMLElement): () => void {
   $('.restart').addEventListener('click', () => {
     if (!confirm('重新开始这场战斗？')) return;
     completed = 0;
-    try { localStorage.removeItem(storageKey); } catch { /* optional persistence */ }
     settings.close(); victory.close(); letter.close(); draw();
   });
   function showVictory(): void {

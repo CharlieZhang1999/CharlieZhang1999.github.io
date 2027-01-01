@@ -109,8 +109,10 @@ try {
   await page.evaluate(() => window.annualCleanup());
   await page.reload();
   await page.evaluate(async () => { const { renderAnnual } = await import('/secret/src/annual.ts'); window.annualCleanup = renderAnnual(document.querySelector('#app')); });
-  await page.waitForFunction(() => document.querySelector('.victory-dialog').open);
-  await page.locator('.victory-dismiss').click();
+  assert.equal(await page.locator('.annual-progress').textContent(), '00 / 12');
+  assert.equal(await page.locator('.queen-life > span').textContent(), '12 / 12');
+  assert.equal(await page.locator('.annual-hand .month-card').count(), 12);
+  assert.equal(await page.locator('.victory-dialog').evaluate(dialog => dialog.open), false);
   await page.locator('.settings-button').click();
   page.once('dialog', dialog => dialog.accept());
   await page.locator('.restart').click();
@@ -133,5 +135,5 @@ try {
   await page.evaluate(() => window.annualCleanup());
   await page.waitForTimeout(1600);
   assert.deepEqual(errors, []);
-  console.log('PASS: all twelve cards advance on opening, immediate zero-cost successor, card-name/rarity video frame, early close, drag/drop, free seek, one damage, letter, replay, persistence, reset, touch, cleanup');
+  console.log('PASS: all twelve cards advance on opening, immediate zero-cost successor, card-name/rarity video frame, early close, drag/drop, free seek, one damage, letter, replay, refresh reset, reset, touch, cleanup');
 } finally { await browser.close(); }
